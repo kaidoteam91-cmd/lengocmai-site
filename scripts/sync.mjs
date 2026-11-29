@@ -5,7 +5,7 @@ import { writeFile, readFile, mkdir } from "node:fs/promises";
 const OUT = new URL("../public/data/products.json", import.meta.url);
 const CFG = {
   markup: 1.07, fee: 550000, roundTo: 50000,
-  brandSale: { "Lioness": 50, "I.AM.GIA": 75, "Alo Yoga": 30, "CSB": 50 }, // % sale ở ô brand (sửa tay khi brand đổi đợt sale)
+  brandSale: { "Lioness": 50, "I.AM.GIA": 75, "Alo Yoga": 30, "CSB": 50, "Verafied": 30 }, // % sale ở ô brand (sửa tay khi brand đổi đợt sale)
   fallbackRates: { AUD: 17403.88, USD: 25970, VND: 1 },
   rateBounds: { AUD: [12000, 24000] },                    // tỉ giá ngoài khoảng này = coi là lỗi
   maxJump: 0.06,                                          // tỉ giá mới lệch > 6% so với lần trước = coi là lỗi
@@ -17,6 +17,8 @@ const CFG = {
 // Giá hiển thị: Lioness, I.AM.GIA = giá AUD × tỉ giá bán VCB × 1.07 + 550.000, làm tròn lên 50.000.
 // Alo Yoga = giá web VND, làm tròn lên 50.000 (không cộng 550.000) — Kaido đổi 26/11.
 // CSB = giá AUD × tỉ giá bán VCB × 1.07 + 300.000, làm tròn lên 50.000 (Kaido thêm 26/11).
+// Verafied (túi) = giá VND trên web gốc (bản xem từ VN) × 0.85 + 800.000, làm tròn lên 50.000 (Kaido 29/11). Chỉ lấy túi.
+const VF_STYLES = ["Hobo Bags", "Mini Bags", "Crossbody Bags", "East-West Bags", "Shoulder Bags", "Going-Out Bags"];
 const BRANDS = [
   { name: "Lioness", base: "https://lionessfashion.com", cur: "AUD", best: "best-sellers",
     cats: ["Tops", "Dresses", "Pants", "Outerwear", "Shorts", "Skirts", "Jackets", "Denim", "Sets", "Swim"],
@@ -42,6 +44,14 @@ const BRANDS = [
       if (t.includes("category:accessories") || /bag|belt|cap|headband|sock|headwear/i.test(ty)) return "Accessories";
       if (t.includes("category:bottoms") || /bottom|legging|short|pant|skirt|skort|underwear/i.test(ty)) return "Bottoms";
       return "Tops"; } },
+  { name: "Verafied", base: "https://verafiedny.com", q: "currency=VND", cur: "VND", disc: 0.85, fee: 800000, best: "best-seller",
+    extra: { "Sale": "sale", "Hobo Bags": "hobo-bags", "Mini Bags": "mini-bags", "Crossbody Bags": "crossbody-bags", "East-West Bags": "east-west-bags", "Shoulder Bags": "shoulder-bags", "Going-Out Bags": "going-out-bags" },
+    order: ["Best Seller", "Sale", "Shoulder Bags", "Crossbody Bags", "Mini Bags", "Hobo Bags", "East-West Bags", "Going-Out Bags", "Tote Bags"],
+    cats: ["Tote Bags"],
+    keepX: (p, x) => (VF_STYLES.some(k => x[k] && x[k].has(p.handle)) || /\b(tote|bag|clutch)\b/i.test(p.title))
+      && !/(strap|extension|charm|hat clip|lock set|planner|wallet|card ?holder|passport|pouch|gift card|comb)/i.test(p.title),
+    catX: (p, x) => VF_STYLES.find(k => x[k] && x[k].has(p.handle)) || "Tote Bags",
+    cat: () => "Tote Bags" },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; lengocmai-sync/2.0)", accept: "application/json" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -78,7 +88,9 @@ async function vcbRates() {
   return null;
 }
 
-const priceOf = (v, b, rates) => b.exact
+const priceOf = (v, b, rates) => b.disc
+  ? Math.ceil(((b.cur == "VND" && v < 100000 ? v * (rates.USD || CFG.fallbackRates.USD) : v * (rates[b.cur] ?? 1)) * b.disc + b.fee) / CFG.roundTo) * CFG.roundTo
+  : b.exact
   ? Math.ceil(v / CFG.roundTo) * CFG.roundTo
   : Math.ceil((v * (rates[b.cur] ?? 1) * CFG.markup + (b.fee ?? CFG.fee)) / CFG.roundTo) * CFG.roundTo;
 // rút gọn link ảnh Shopify cho file nhẹ hơn ("~" = https://cdn.shopify.com/s/files/)
@@ -165,13 +177,15 @@ async function main() {
   const out = [], status = {}, cats = {};
   for (const b of BRANDS) {
     try {
-      const best = await allPages(`${b.base}/collections/${b.best}/products.json`);
-      const all = await allPages(`${b.base}/products.json`);
-      const keep = p => (!b.keep || b.keep(p)) && !ov.hide.has(p.handle) && !/gift ?card|e-?voucher|returns? protection|shipping protection/i.test((p.product_type || "") + " " + p.title);
+      const Q = path => b.q ? `${path}?${b.q}` : path;
+      const best = await allPages(Q(`${b.base}/collections/${b.best}/products.json`));
+      const all = await allPages(Q(`${b.base}/products.json`));
+      if (b.q && all.length && Math.max(...all.map(p => +p.variants[0].price)) < 100000) console.warn(b.name, "web trả giá USD (không phải VND) -> quy đổi theo VCB");
+      const extra = {};
+      for (const [k, h] of Object.entries(b.extra || {})) extra[k] = new Set((await allPages(Q(`${b.base}/collections/${h}/products.json`))).map(p => p.handle));
+      const keep = p => (!b.keep || b.keep(p)) && (!b.keepX || b.keepX(p, extra)) && !ov.hide.has(p.handle) && !/gift ?card|e-?voucher|returns? protection|shipping protection/i.test((p.product_type || "") + " " + p.title);
       // Best Seller = đúng các sản phẩm trong collection best seller của web gốc (thứ tự giữ nguyên).
       // Thứ tự "Nổi bật": kiểu có màu best seller lên trước theo hạng, còn lại xếp sau (mới nhất trước).
-      const extra = {};
-      for (const [k, h] of Object.entries(b.extra || {})) extra[k] = new Set((await allPages(`${b.base}/collections/${h}/products.json`)).map(p => p.handle));
       const bsRank = new Map(); best.filter(keep).forEach((p, i) => { if (!bsRank.has(p.handle)) bsRank.set(p.handle, i); });
       const rank = new Map();
       for (const p of best) { if (!keep(p)) continue; const g = groupKey(p, b), r = ov.pin.has(p.handle) ? -1 : bsRank.get(p.handle);
@@ -180,6 +194,7 @@ async function main() {
       for (const p of [...best, ...all]) {
         if (seen.has(p.handle) || !keep(p)) continue; seen.add(p.handle);
         for (const it of colorItems(p, b, rates)) {
+          if (b.catX) it.c = b.catX(p, extra);
           it.r = rank.has(it.g) ? rank.get(it.g) : (ov.pin.has(p.handle) ? -1 : 99999);
           if (bsRank.has(p.handle)) it.bs = 1;
           const x = Object.keys(extra).filter(k => extra[k].has(p.handle)); if (x.length) it.x = x;
