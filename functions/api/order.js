@@ -9,6 +9,7 @@ const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfAfGn4vHZKsZOwogajsOYvVK
 const SITE = "https://lengocmai.com/";
 const WEB_OFF = 50000, AUDB = new Set(["Lioness", "I.AM.GIA", "CSB"]);
 const LIMIT_IP = 20, LIMIT_PHONE = 4; // số đơn tối đa mỗi giờ
+const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const vnd = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "₫";
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
@@ -68,7 +69,7 @@ export async function onRequestPost({ request, env }) {
     let price;
     if (!rateOk && AUDB.has(x.b)) { ask += q; price = "chờ báo giá"; }
     else { r += x.p * q; t += Math.max(0, x.p - WEB_OFF) * q; price = `${vnd(Math.max(0, x.p - WEB_OFF) * q)} (giá web, giá thường ${vnd(x.p * q)})`; }
-    return `${k + 1}. ${x.n} (${x.b})${x.col ? " · Màu " + x.col : ""} · Size ${s} · SL ${q} · ${price} · ${SITE}sp/${encodeURIComponent(x.id)}${warn.length ? " · ⚠ " + warn.join(", ") : ""}`;
+    return `${k + 1}. ${x.n} (${x.b})${x.col ? " · Màu " + x.col : ""} · Size ${s} · SL ${q} · ${price} · ${SITE}${slug(x.b)}/${encodeURIComponent(x.id)}${warn.length ? " · ⚠ " + warn.join(", ") : ""}`;
   });
   const items = lines.join("\n");
   const total = `${vnd(t)} (giá thường ${vnd(r)}, tiết kiệm ${vnd(r - t)})${ask ? ` (+${ask} chờ báo giá)` : ""}${bad ? " · ⚠ có mẫu cần kiểm lại" : ""}`;
