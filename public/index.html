@@ -578,7 +578,12 @@ body.fbv .fab{display:none}
 
 /* 5 ô brand (thêm Verafied 29/11) */
 @media(min-width:1101px){#tiles.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}#tiles .tin{padding:clamp(12px,1.4vw,22px)}#tiles .toff{font-size:clamp(16px,1.6vw,22px);padding:7px 11px}}
-@media(min-width:761px) and (max-width:1100px){#tiles .tile:nth-child(5):last-child{grid-column:1/-1;aspect-ratio:2/1}}
+/* Kaido 29/11: cả 5 brand nằm gọn màn hình đầu. Tablet: 3 ô trên + 2 ô dưới */
+@media(min-width:761px) and (max-width:1100px){#tiles.tiles{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:34px}#tiles .tile{grid-column:span 2;aspect-ratio:1/1}#tiles .tile:nth-child(n+4){grid-column:span 3;aspect-ratio:16/9}#tiles .tin{padding:14px}#tiles .toff{font-size:18px;padding:6px 10px}}
+/* Tablet nằm ngang: 5 ô một hàng như máy tính */
+@media(min-width:761px) and (max-width:1100px) and (orientation:landscape){#tiles.tiles{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:14px}#tiles .tile,#tiles .tile:nth-child(n+4){grid-column:auto;aspect-ratio:1/1}#tiles .tin{padding:11px}#tiles .toff{font-size:16px;padding:5px 8px}#tiles .tmeta{font-size:10px}}
+/* Điện thoại: 2 cột, ô thứ 5 nằm ngang cả hàng */
+@media(max-width:760px){#tiles.tiles{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:20px;padding-top:6px}#tiles .tile{aspect-ratio:5/4;outline-offset:2px}#tiles .tile:nth-child(odd):last-child{grid-column:1/-1;aspect-ratio:3/1}#tiles .tile::before{left:-6px;right:-6px;top:-19px;height:34px}#tiles .tin{padding:9px}#tiles .tlogo{width:80%}#tiles .tlogo svg{max-height:40px}#tiles .tlogo.alo svg{width:46%}#tiles .toff{font-size:15px;padding:5px 7px}#tiles .toff small{font-size:7.5px;letter-spacing:.06em;margin-bottom:2px}#tiles .tmeta{font-size:9.5px;letter-spacing:.04em;white-space:nowrap}#tiles .tmeta svg{width:20px;margin-top:3px}}
 .tile:nth-child(5){animation-delay:.24s}
 </style>
 
