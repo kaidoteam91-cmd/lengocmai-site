@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Chỉ chạy Functions cho trang HTML; ảnh, dữ liệu, logo phục vụ thẳng (Kaido 29/11)",
+  "include": ["/*"],
+  "exclude": ["/data/*", "/img/*", "/logos/*", "/og.jpg", "/favicon.ico"]
+}
