@@ -16,6 +16,7 @@ const CFG = {
 
 // Giá hiển thị: Lioness, I.AM.GIA = giá AUD × tỉ giá bán VCB × 1.07 + 550.000, làm tròn lên 50.000.
 // Alo Yoga = giá web VND, làm tròn lên 50.000 (không cộng 550.000) — Kaido đổi 26/11.
+// Alo mẫu KHÔNG giảm trên web Alo: Giá Sale = giá VND × 0.8 rồi làm tròn lên 50.000, giá gốc gạch = giá VND, hiện −20% (Kaido 04/12). Mẫu đang giảm giữ nguyên cách cũ.
 // CSB = giá AUD × tỉ giá bán VCB × 1.07 + 300.000, làm tròn lên 50.000 (Kaido thêm 26/11).
 // Verafied (túi) = giá VND trên web gốc (bản xem từ VN) × 0.85 + 800.000, làm tròn lên 50.000 (Kaido 29/11). Chỉ lấy túi.
 const VF_STYLES = ["Hobo Bags", "Mini Bags", "Crossbody Bags", "East-West Bags", "Shoulder Bags", "Going-Out Bags"];
@@ -28,7 +29,7 @@ const BRANDS = [
     cats: ["Dresses", "Tops", "Pants", "Shorts", "Skirts", "Sets", "Tracksuits", "Jackets", "Jumpsuits", "Bikinis", "Bottoms", "Lingerie", "Accessories", "Footwear"],
     cat: p => { const t = (p.product_type || "").split(":")[0].trim();
       if (!t || /^axx$/i.test(t) || /access/i.test(t)) return "Accessories"; return t; } },
-  { name: "Alo Yoga", base: "https://www.aloyoga.com/en-vn", cur: "VND", best: "bestsellers", exact: true,
+  { name: "Alo Yoga", base: "https://www.aloyoga.com/en-vn", cur: "VND", best: "bestsellers", exact: true, full: 0.8,
     cg: p => (p.tags || []).includes("ColorwayType:Limited") ? "Limited" : "Core",
     skipSoldOut: p => (p.tags || []).includes("clearance"),
     cats: ["Leggings", "Bras", "Tanks", "Short Sleeves", "Long Sleeves", "Pants", "Sweatpants", "Shorts", "Skirts", "Dresses", "Jackets", "Hoodies", "Pullovers", "Accessories"],
@@ -138,10 +139,11 @@ function colorItems(p, b, rates) {
       .map(s => [s, vs.some(v => v.available && v["option" + (si + 1)] === s) ? 1 : 0]) : [];
     const pool = so ? vs : av;
     const v = pool.reduce((a, c) => (+c.price < +a.price ? c : a), pool[0]);
-    const now = priceOf(+v.price, b, rates);
-    const was = +v.compare_at_price > +v.price ? priceOf(+v.compare_at_price, b, rates) : now;
-    // % giảm lấy đúng theo giá gốc/giá sale trên web brand (không tính từ giá VND đã quy đổi)
-    const d = +v.compare_at_price > +v.price ? Math.round((1 - +v.price / +v.compare_at_price) * 100) : 0;
+    const onSale = +v.compare_at_price > +v.price, full = !onSale && b.full; // b.full: hệ số giá cho mẫu không giảm (Alo 0.8)
+    const now = priceOf(full ? +v.price * b.full : +v.price, b, rates);
+    const was = onSale ? priceOf(+v.compare_at_price, b, rates) : full ? priceOf(+v.price, b, rates) : now;
+    // % giảm lấy đúng theo giá gốc/giá sale trên web brand (không tính từ giá VND đã quy đổi); mẫu không giảm có b.full thì lấy theo hệ số
+    const d = onSale ? Math.round((1 - +v.price / +v.compare_at_price) * 100) : full ? Math.round((1 - b.full) * 100) : 0;
     let ims = p.images || [];
     if (colors.length > 1) {
       const ids = new Set(vs.map(x => x.id));
