@@ -7,7 +7,7 @@
 const DATA = "https://raw.githubusercontent.com/kaidoteam91-cmd/lengocmai-site/data/products.json";
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfAfGn4vHZKsZOwogajsOYvVKclEGxpwtPPSlak7bR-mrjrtw/formResponse";
 const SITE = "https://lengocmai.com/";
-const WEB_OFF = 50000, AUDB = new Set(["Lioness", "I.AM.GIA", "CSB"]);
+const WEB_OFF = 50000, AUDB = new Set(["Lioness", "I.AM.GIA", "CSB", "Tiger Mist"]);
 const LIMIT_IP = 20, LIMIT_PHONE = 4; // số đơn tối đa mỗi giờ
 const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const vnd = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "₫";
