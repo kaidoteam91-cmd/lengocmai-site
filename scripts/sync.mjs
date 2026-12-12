@@ -5,7 +5,7 @@ import { writeFile, readFile, mkdir } from "node:fs/promises";
 const OUT = new URL("../public/data/products.json", import.meta.url);
 const CFG = {
   markup: 1.07, fee: 550000, roundTo: 50000,
-  brandSale: { "Lioness": 50, "I.AM.GIA": 75, "Alo Yoga": 30, "CSB": 50, "Verafied": 30 }, // % sale ở ô brand (sửa tay khi brand đổi đợt sale)
+  brandSale: { "Lioness": 50, "I.AM.GIA": 75, "Alo Yoga": 30, "CSB": 50, "Verafied": 30, "Tiger Mist": 20 }, // % sale ở ô brand (sửa tay khi brand đổi đợt sale)
   fallbackRates: { AUD: 17403.88, USD: 25970, VND: 1 },
   rateBounds: { AUD: [12000, 24000] },                    // tỉ giá ngoài khoảng này = coi là lỗi
   maxJump: 0.06,                                          // tỉ giá mới lệch > 6% so với lần trước = coi là lỗi
@@ -19,6 +19,10 @@ const CFG = {
 // Alo mẫu KHÔNG giảm trên web Alo: Giá Sale = giá VND × 0.8 rồi làm tròn lên 50.000, giá gốc gạch = giá VND, hiện −20% (Kaido 04/12). Mẫu đang giảm giữ nguyên cách cũ.
 // CSB = giá AUD × tỉ giá bán VCB × 1.07 + 300.000, làm tròn lên 50.000 (Kaido thêm 26/11).
 // Verafied (túi) = giá VND trên web gốc (bản xem từ VN) × 0.85 + 800.000, làm tròn lên 50.000 (Kaido 29/11). Chỉ lấy túi.
+// Tiger Mist = giá AUD × 0.8 × tỉ giá bán VCB + 550.000, làm tròn lên 50.000, KHÔNG nhân 1.07 (Kaido 12/12). Giá gốc gạch = giá AUD × tỉ giá + 550.000.
+//   Danh mục lấy theo menu Shop của au.tigermist.com (mỗi mục là 1 collection).
+const TM_CATS = { "Dresses": "dresses", "Tops": "tops", "Pants": "pants", "Skirts & Skorts": "skirts", "Sets": "sets", "Shorts": "shorts",
+  "Bikinis": "swim", "Knitwear": "knits-jumpers", "Jackets": "jackets-coats", "Accessories": "accessories" };
 const VF_STYLES = ["Hobo Bags", "Mini Bags", "Crossbody Bags", "East-West Bags", "Shoulder Bags", "Going-Out Bags"];
 const BRANDS = [
   { name: "Lioness", base: "https://lionessfashion.com", cur: "AUD", best: "best-sellers",
@@ -53,6 +57,15 @@ const BRANDS = [
       && !/(strap|extension|charm|hat clip|lock set|planner|wallet|card ?holder|passport|pouch|gift card|comb)/i.test(p.title),
     catX: (p, x) => VF_STYLES.find(k => x[k] && x[k].has(p.handle)) || "Tote Bags",
     cat: () => "Tote Bags" },
+  { name: "Tiger Mist", base: "https://au.tigermist.com", cur: "AUD", mk: 1, pf: 0.8, best: "most-loved",
+    extra: { "New": "new-releases", "Sale": "all-sale", ...TM_CATS },
+    order: ["Best Seller", "New", "Sale", ...Object.keys(TM_CATS)],
+    cats: Object.keys(TM_CATS),
+    catX: (p, x) => Object.keys(TM_CATS).find(k => x[k] && x[k].has(p.handle)) || null,
+    cat: p => { const t = (p.product_type || "").split(":")[0].trim();
+      if (/dress/i.test(t)) return "Dresses"; if (/swim|bikini/i.test(t)) return "Bikinis"; if (/skirt|skort/i.test(t)) return "Skirts & Skorts";
+      if (/knit|jumper|cardi/i.test(t)) return "Knitwear"; if (/jacket|coat|blazer/i.test(t)) return "Jackets"; if (/access|bag|jewel|hat/i.test(t)) return "Accessories";
+      if (/pant|jean|denim/i.test(t)) return "Pants"; if (/short/i.test(t)) return "Shorts"; if (/set/i.test(t)) return "Sets"; return "Tops"; } },
 ];
 const UA = { "user-agent": "Mozilla/5.0 (compatible; lengocmai-sync/2.0)", accept: "application/json" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -93,7 +106,7 @@ const priceOf = (v, b, rates) => b.disc
   ? Math.ceil(((b.cur == "VND" && v < 100000 ? v * (rates.USD || CFG.fallbackRates.USD) : v * (rates[b.cur] ?? 1)) * b.disc + b.fee) / CFG.roundTo) * CFG.roundTo
   : b.exact
   ? Math.ceil(v / CFG.roundTo) * CFG.roundTo
-  : Math.ceil((v * (rates[b.cur] ?? 1) * CFG.markup + (b.fee ?? CFG.fee)) / CFG.roundTo) * CFG.roundTo;
+  : Math.ceil((v * (rates[b.cur] ?? 1) * (b.mk ?? CFG.markup) + (b.fee ?? CFG.fee)) / CFG.roundTo) * CFG.roundTo;
 // rút gọn link ảnh Shopify cho file nhẹ hơn ("~" = https://cdn.shopify.com/s/files/)
 const img = s => { if (!s) return ""; s = s.split("?")[0].replace(/^https?:/, ""); return s.replace(/^\/\/cdn\.shopify\.com\/s\/files\//, "~"); };
 const baseTitle = (t, sep = " - ") => t.includes(sep) ? t.slice(0, t.lastIndexOf(sep)).trim() : t.trim();
@@ -139,11 +152,12 @@ function colorItems(p, b, rates) {
       .map(s => [s, vs.some(v => v.available && v["option" + (si + 1)] === s) ? 1 : 0]) : [];
     const pool = so ? vs : av;
     const v = pool.reduce((a, c) => (+c.price < +a.price ? c : a), pool[0]);
-    const onSale = +v.compare_at_price > +v.price, full = !onSale && b.full; // b.full: hệ số giá cho mẫu không giảm (Alo 0.8)
-    const now = priceOf(full ? +v.price * b.full : +v.price, b, rates);
+    // b.full: hệ số giá cho mẫu không giảm (Alo 0.8); b.pf: hệ số giá cho mọi mẫu (Tiger Mist 0.8)
+    const onSale = +v.compare_at_price > +v.price, full = b.pf || (!onSale && b.full) || 0;
+    const now = priceOf(full ? +v.price * full : +v.price, b, rates);
     const was = onSale ? priceOf(+v.compare_at_price, b, rates) : full ? priceOf(+v.price, b, rates) : now;
     // % giảm lấy đúng theo giá gốc/giá sale trên web brand (không tính từ giá VND đã quy đổi); mẫu không giảm có b.full thì lấy theo hệ số
-    const d = onSale ? Math.round((1 - +v.price / +v.compare_at_price) * 100) : full ? Math.round((1 - b.full) * 100) : 0;
+    const d = onSale ? Math.round((1 - +v.price * (b.pf || 1) / +v.compare_at_price) * 100) : full ? Math.round((1 - full) * 100) : 0;
     let ims = p.images || [];
     if (colors.length > 1) {
       const ids = new Set(vs.map(x => x.id));
@@ -196,7 +210,7 @@ async function main() {
       for (const p of [...best, ...all]) {
         if (seen.has(p.handle) || !keep(p)) continue; seen.add(p.handle);
         for (const it of colorItems(p, b, rates)) {
-          if (b.catX) it.c = b.catX(p, extra);
+          if (b.catX) it.c = b.catX(p, extra) || it.c;
           it.r = rank.has(it.g) ? rank.get(it.g) : (ov.pin.has(p.handle) ? -1 : 99999);
           if (bsRank.has(p.handle)) it.bs = 1;
           const x = Object.keys(extra).filter(k => extra[k].has(p.handle)); if (x.length) it.x = x;
