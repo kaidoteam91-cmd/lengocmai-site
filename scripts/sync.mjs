@@ -26,6 +26,9 @@ const TM_CATS = { "Dresses": "dresses", "Tops": "tops", "Pants": "pants", "Skirt
 const VF_STYLES = ["Hobo Bags", "Mini Bags", "Crossbody Bags", "East-West Bags", "Shoulder Bags", "Going-Out Bags"];
 const BRANDS = [
   { name: "Lioness", base: "https://lionessfashion.com", cur: "AUD", best: "best-sellers",
+    // Mục "40% Off" = đúng collection 40-off-storewide của Lioness (mã 40OFF lúc thanh toán, giá web gốc không giảm).
+    // Giá mẫu trong mục: AUD × 0.6 × VCB × 1.07 + 550k, tròn lên 50k; giá gạch = giá thường, −40% (Kaido 16/12). Collection hết thì tự về giá thường.
+    extra: { "40% Off": "40-off-storewide" }, xf: { "40% Off": 0.6 }, order: ["40% Off", "Best Seller"],
     cats: ["Tops", "Dresses", "Pants", "Outerwear", "Shorts", "Skirts", "Jackets", "Denim", "Sets", "Swim"],
     cat: p => { const t = (p.product_type || "").replace(/^women'?s\s*/i, "").trim();
       if (/denim|jean/i.test(t)) return "Denim"; if (/swim|bikini/i.test(t)) return "Swim"; return t || "Tops"; } },
@@ -209,7 +212,9 @@ async function main() {
       const seen = new Set(), items = [];
       for (const p of [...best, ...all]) {
         if (seen.has(p.handle) || !keep(p)) continue; seen.add(p.handle);
-        for (const it of colorItems(p, b, rates)) {
+        // b.xf: hệ số giá cho mẫu thuộc một collection extra (Lioness 40% Off = 0.6)
+        const xk = b.xf && Object.keys(b.xf).find(k => extra[k] && extra[k].has(p.handle));
+        for (const it of colorItems(p, xk ? { ...b, pf: b.xf[xk] } : b, rates)) {
           if (b.catX) it.c = b.catX(p, extra) || it.c;
           it.r = rank.has(it.g) ? rank.get(it.g) : (ov.pin.has(p.handle) ? -1 : 99999);
           if (bsRank.has(p.handle)) it.bs = 1;
