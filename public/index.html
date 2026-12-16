@@ -823,16 +823,18 @@ function showView(b,fb){
   if(b&&b!=brand){brand=b;cat="Tất cả";q="";renderFilters();renderGrid()}
   if(home)brand=null;document.body.classList.toggle("inb",!home);
 }
+// Mục extra (vd Lioness 40% Off): ô hiện trước các màu thuộc mục đó, giá/ảnh theo màu đó (Kaido 17/12)
+function view(i,c){if(c=="Tất cả"||c==BS||i.cat==c)return i;const m=i.colors.filter(x=>(x.x||[]).includes(c));if(!m.length||m.length==i.colors.length)return i;const k=m.find(x=>!x.so)||m[0];return {...i,colors:[k,...m.filter(x=>x!==k),...i.colors.filter(x=>!m.includes(x))],now:k.now,was:k.was,pct:k.pct,_g:i.colors[0].id,_o:i.colors}}
 function card(i,k){const c=i.colors[0],a=gimg(i,0),b=c.imgs[1]||a,n=i.colors.length,av=c.sizes.filter(s=>s.a).map(s=>s.l),eager=k<4;
-  return `<article class="card" data-id="${esc(c.id)}">
+  return `<article class="card" data-id="${esc(c.id)}"${i._g?` data-gid="${esc(i._g)}"`:""}>
     <div class="ph"><img src="${esc(im(a,540))}" srcset="${esc(sset(a))}" sizes="(min-width:1280px) 20vw,(min-width:761px) 31vw,48vw" data-fb="${esc(fbOf(i.cat,0))}" alt="${esc(i.name)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async"><img src="${esc(im(b,540))}" srcset="${esc(sset(b))}" sizes="(min-width:1280px) 20vw,(min-width:761px) 31vw,48vw" data-fb="${esc(fbOf(i.cat,1))}" alt="" loading="lazy" decoding="async">${i.pct&&!noP(i.brand)?`<span class="tag">−${i.pct}%</span>`:""}<span class="view">XEM CHI TIẾT</span></div>
     <div class="meta"><div class="brand">${esc(i.cat.toUpperCase())}</div><h3 class="name serif">${esc(i.name)}</h3>
     <div class="price">${priceH(i.brand,i.now,i.was,i.pct)}</div>
-    ${n>1?`<div class="sws">${i.colors.slice(0,5).map((x,q)=>`<span class="sw${q?"":" on"}${x.so?" so":""}" data-k="${q}" title="${esc(x.col)}"><img src="${esc(im(x.imgs[0],80))}" alt="" loading="lazy"></span>`).join("")}${n>5?`<small>+${n-5}</small>`:""}<small>${n} màu</small></div>`:c.col?`<div class="sz">${esc(c.col)}</div>`:""}
+    ${n>1?`<div class="sws">${i.colors.slice(0,5).map((x,q)=>`<span class="sw${q?"":" on"}${x.so?" so":""}" data-k="${(i._o||i.colors).indexOf(x)}" title="${esc(x.col)}"><img src="${esc(im(x.imgs[0],80))}" alt="" loading="lazy"></span>`).join("")}${n>5?`<small>+${n-5}</small>`:""}<small>${n} màu</small></div>`:c.col?`<div class="sz">${esc(c.col)}</div>`:""}
     ${av.length?`<div class="sz">Size ${esc(av.join(" · "))}</div>`:""}</div></article>`}
 function renderGrid(){
   const qq=q.trim().toLowerCase();
-  list=items.filter(i=>i.brand==brand&&inCat(i,cat)&&(!qq||i.find.includes(qq))).sort(SORTS[sort][1]);
+  list=items.filter(i=>i.brand==brand&&inCat(i,cat)&&(!qq||i.find.includes(qq))).map(i=>view(i,cat)).sort(SORTS[sort][1]);
   const ct=list.length.toLocaleString("vi-VN");document.querySelectorAll(".js-count").forEach(e=>e.textContent=ct+" mẫu");$(".js-count2").textContent=`Xem ${ct} mẫu`;syncUI();shown=0;$("#grid").innerHTML="";
   if(!list.length){$("#grid").innerHTML=`<p class="empty">Chưa có mẫu phù hợp. Thử chọn loại khác hoặc xoá ô tìm kiếm nhé.</p>`;$("#more").hidden=true;return}
   more();
