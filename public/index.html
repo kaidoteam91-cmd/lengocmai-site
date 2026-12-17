@@ -1088,7 +1088,7 @@ $("#dkc").onclick=()=>$("#cartb").click();
 const syncN=()=>{const n=$("#cartb i");const k=$("#dkn");if(n&&!n.hidden&&n.textContent.trim()){k.hidden=false;k.textContent=n.textContent}else k.hidden=true};setInterval(syncN,800);
 /* thanh nhạc mini */
 const pl='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>',pa='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
-const m=document.createElement("div");m.className="mini glass";m.innerHTML=`<div class="art">🎄</div><div class="tx"><b>Nhạc Giáng sinh</b><small>LE NGOC MAI</small></div><button type="button" id="mpb" aria-label="Bật nhạc">${pl}</button><button type="button" id="mpx" aria-label="Ẩn">✕</button>`;
+const m=document.createElement("div");m.className="mini glass";m.innerHTML=`<div class="art">🎄</div><div class="tx"><b>Shopping with</b><small>LE NGOC MAI</small></div><button type="button" id="mpb" aria-label="Bật nhạc">${pl}</button><button type="button" id="mpx" aria-label="Ẩn">✕</button>`;
 document.body.appendChild(m);
 const sync=()=>{$("#mpb").innerHTML=/Tắt/.test($("#mus").getAttribute("aria-label")||"")?pa:pl};
 $("#mpb").onclick=e=>{e.stopPropagation();$("#mus").click();setTimeout(sync,50)};$("#mpx").onclick=()=>m.remove();setInterval(sync,1000);
