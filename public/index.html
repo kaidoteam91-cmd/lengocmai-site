@@ -810,6 +810,15 @@ body::before{background:
  .mini #mpb:has(rect)::before{opacity:1;animation:ring 1.6s ease-in-out infinite;transform-origin:50% 10%}
  @keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}40%{transform:rotate(-5deg)}}}
 
+/* Kaido 17/12: khung chọn Zalo / Messenger của nút chat menu dưới */
+.dsearch{cursor:pointer;font:inherit;padding:0}
+.dpick{right:0!important;bottom:calc(100% + 12px)!important;min-width:220px;background:rgba(28,36,29,.92)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(243,241,236,.18);color:#f3f1ec!important}
+.dpick .mopt{color:#f3f1ec!important;border-color:rgba(243,241,236,.2)!important}
+/* tablet: thanh nhạc nằm trên menu để không che nút chat; chữ % xuống dòng cho khỏi bị cắt */
+@media(min-width:761px) and (max-width:1100px){.mini{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+ #tiles .tfoot{flex-direction:column!important;gap:2px!important}#tiles .toff{text-align:center}#tiles .toff small{display:block!important;margin:0 0 3px!important}
+ #tiles .tin{padding:0 40px 22px 8px!important}#tiles .tlogo svg{max-width:92px!important;max-height:30px!important}}
+.dock{z-index:47!important}
 </style>
 
 
@@ -1032,8 +1041,10 @@ const o=renderHome;renderHome=function(){o.apply(this,arguments);buildBS()};buil
 /* menu dưới */
 const ic={home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>',grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 7 0 1 1 4 6l-4 1.5 1-3.5A7 7 0 0 1 4 12z"/></svg>'};
 const d=document.createElement("nav");d.className="dock";d.setAttribute("aria-label","Menu");
-d.innerHTML=`<div class="dpill glass"><a class="${/^\/feedback/.test(location.pathname)?"":"on"}" href="/">${ic.home}<span>Trang chủ</span></a><button type="button" id="dkb">${ic.grid}<span>Thương hiệu</span></button><a class="${/^\/feedback/.test(location.pathname)?"on":""}" href="/feedback">${ic.heart}<span>Khách mặc</span></a><button type="button" id="dkc">${ic.bag}<span>Giỏ hàng</span><i id="dkn" hidden>0</i></button></div><a class="dsearch glass" href="https://zalo.me/${CONFIG.zalo}" aria-label="Nhắn Zalo cho Mai">${ic.chat}</a>`;
+d.innerHTML=`<div class="dpill glass"><a class="${/^\/feedback/.test(location.pathname)?"":"on"}" href="/">${ic.home}<span>Trang chủ</span></a><button type="button" id="dkb">${ic.grid}<span>Thương hiệu</span></button><a class="${/^\/feedback/.test(location.pathname)?"on":""}" href="/feedback">${ic.heart}<span>Khách mặc</span></a><button type="button" id="dkc">${ic.bag}<span>Giỏ hàng</span><i id="dkn" hidden>0</i></button></div><button type="button" class="dsearch glass" id="dkz" aria-label="Liên hệ Mai" aria-expanded="false">${ic.chat}</button>`;
 document.body.appendChild(d);
+/* Kaido 17/12: nút chat xổ ra Zalo + Messenger như nút Liên hệ cũ */
+{const mp=$("#mpick"),zb=$("#dkz");if(mp){const pk=document.createElement("div");pk.className="mpick dpick";pk.hidden=true;pk.innerHTML=mp.innerHTML.replace(/(id="|url\(#)([\w-]+)/g,"$1d$2");d.appendChild(pk);zb.onclick=e=>{e.stopPropagation();pk.hidden=!pk.hidden;zb.setAttribute("aria-expanded",String(!pk.hidden))};document.addEventListener("click",e=>{if(!pk.hidden&&!pk.contains(e.target))pk.hidden=true})}else zb.onclick=()=>open("https://zalo.me/"+CONFIG.zalo,"_blank")}
 $("#dkb").onclick=()=>{if(document.body.classList.contains("inb"))location.href="/";else t.scrollIntoView({behavior:"smooth",block:"center"})};
 $("#dkc").onclick=()=>$("#cartb").click();
 const syncN=()=>{const n=$("#cartb i");const k=$("#dkn");if(n&&!n.hidden&&n.textContent.trim()){k.hidden=false;k.textContent=n.textContent}else k.hidden=true};setInterval(syncN,800);
