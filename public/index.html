@@ -1402,13 +1402,14 @@ let A=null,useA=null;
 function synth(){init();if(!ac)return;ac.resume();t0=ac.currentTime+.1;tick();clearInterval(timer);timer=setInterval(tick,120)}
 function play(){if(on)return;on=true;B.className="mus on";B.setAttribute("aria-label","Tắt nhạc Giáng sinh");
 if(useA===null)useA=!!document.createElement("audio").canPlayType("audio/mpeg");
-if(useA){if(!A){A=new Audio("/music/track.MP3");A.loop=true;A.volume=.06;/* Kaido 17/12: file gốc thu rất to (−8,9 LUFS) nên hạ qua Web Audio (iPhone bỏ qua A.volume) */try{const X=window.AudioContext||window.webkitAudioContext;if(X){const c2=new X(),g=c2.createGain();g.gain.value=.06;c2.createMediaElementSource(A).connect(g);g.connect(c2.destination);A.volume=1;A._c=c2}}catch(_){A.volume=.06}A.addEventListener("error",()=>{useA=false;if(on)synth()})}if(A._c)A._c.resume();A.play().catch(()=>{useA=false;if(on)synth()});return}
+if(useA){if(!A){A=new Audio("/music/track.MP3");A.loop=true;A.volume=.06;/* Kaido 17/12: file gốc thu rất to (−8,9 LUFS) nên hạ qua Web Audio (iPhone bỏ qua A.volume) */try{const X=window.AudioContext||window.webkitAudioContext;if(X){const c2=new X(),g=c2.createGain();g.gain.value=.06;c2.createMediaElementSource(A).connect(g);g.connect(c2.destination);A.volume=1;A._c=c2}}catch(_){A.volume=.06}A.addEventListener("error",()=>{useA=false;if(on)synth()})}if(A._c)A._c.resume();A.play().catch(e=>{if(e&&e.name=="NotAllowedError"){stop();arm()}else{useA=false;if(on)synth()}});return}
 synth()}
 function stop(){on=false;clearInterval(timer);if(A)A.pause();if(ac)ac.suspend();B.className="mus";B.setAttribute("aria-label","Bật nhạc Giáng sinh")}
 B.addEventListener("click",e=>{e.stopPropagation();if(on){stop();try{localStorage.setItem(K,"off")}catch(_){}}else{play();try{localStorage.setItem(K,"on")}catch(_){}}});
 if(pref=="off")B.className="mus";
-const first=e=>{if(B.contains(e.target))return;["pointerdown","keydown","touchend"].forEach(t=>removeEventListener(t,first,true));if(pref!="off")play()};
-["pointerdown","keydown","touchend"].forEach(t=>addEventListener(t,first,true));
+/* Kaido 17/12: điện thoại chỉ cho phát nhạc ở lúc nhấc tay (pointerup/touchend), không phải pointerdown; nếu bị chặn thì chờ lần chạm sau, không chuyển sang nhạc chuông */
+const EV=["pointerup","keydown","touchend","click"],first=e=>{if(B.contains(e.target))return;if(e.type=="pointerup"&&e.pointerType=="mouse")return;EV.forEach(t=>removeEventListener(t,first,true));if(pref!="off"&&!on)play()},arm=()=>{if(pref!="off")EV.forEach(t=>addEventListener(t,first,true))};
+arm();
 document.addEventListener("visibilitychange",()=>{if(!on)return;if(useA&&A){document.hidden?A.pause():A.play().catch(()=>{})}else if(ac){document.hidden?ac.suspend():ac.resume()}});})();
 </script><script>/* Kaido 17/12: đo vị trí ô brand để 6 brand vừa màn hình đầu */
 (function(){const f=()=>{const t=document.getElementById('tiles');if(t)document.documentElement.style.setProperty('--tt',Math.round(t.getBoundingClientRect().top+scrollY)+'px')};f();addEventListener('load',f);addEventListener('resize',f);setTimeout(f,800)})();
