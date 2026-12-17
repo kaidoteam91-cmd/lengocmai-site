@@ -764,6 +764,52 @@ body::before{background:
 .now{color:#f3f1ec!important}
 .wl{background:#e4ddd0!important}
 
+/* ===== Kaido 17/12: 6 brand = 6 khung chéo song song, nhấn tên brand ===== */
+#tiles.tiles{display:flex!important;gap:0!important;overflow:visible!important;margin:0!important;padding:18px 0 0 48px!important;grid-template-columns:none!important}
+#tiles .tile,#tiles .tile:nth-child(odd):last-child{flex:1 1 0!important;min-width:0;aspect-ratio:auto!important;grid-column:auto!important;height:clamp(300px,calc(100svh - var(--tt,300px) - 120px),520px);border-radius:0!important;margin-left:-48px;box-shadow:none!important;outline:0!important;clip-path:polygon(60px 0,100% 0,calc(100% - 60px) 100%,0 100%);transition:flex-grow .45s cubic-bezier(.2,.7,.2,1)}
+#tiles .tile:first-child{margin-left:-48px}
+#tiles .tile:hover{flex-grow:1.7!important}
+#tiles .tile::before{display:none!important}
+#tiles .tile .tph,#tiles .tile::after{left:0!important;border-radius:0!important}
+#tiles .tile .tph{display:block}#tiles .tile .tph img:last-child{display:none!important}
+#tiles .tile .tph img:first-child{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 18%;border-radius:0!important;opacity:1!important;filter:saturate(.85)}
+#tiles .tile:hover .tph img{transform:scale(1.04)}
+#tiles .tile::after{background:linear-gradient(180deg,rgba(16,21,16,.05) 30%,rgba(16,21,16,.88) 78%)!important}
+#tiles .tin{inset:0!important;width:auto!important;position:absolute;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0!important;box-shadow:none!important;display:flex!important;flex-direction:column;justify-content:flex-end!important;align-items:center;text-align:center;padding:0 54px 26px 14px!important;gap:10px!important}
+#tiles .tlogo{max-width:100%!important;margin:0!important;align-self:center!important;display:flex!important;justify-content:center}
+#tiles .tlogo svg{height:auto!important;width:100%!important;max-width:170px!important;max-height:46px!important}
+#tiles .tfoot{display:flex!important;flex-direction:row;align-items:center!important;justify-content:center;gap:8px!important}
+#tiles .toff{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0!important;font-size:20px!important;font-weight:700;color:#f3f1ec!important;line-height:1}
+#tiles .toff small{display:inline!important;font-size:10px!important;letter-spacing:.12em;color:#d9d0c1;margin-right:5px;font-weight:600}
+#tiles .tmeta{display:none!important}
+/* đường kẻ sáng mảnh dọc theo cạnh chéo */
+#tiles .tin::before{content:"";position:absolute;left:0;top:0;bottom:0;width:62px;background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(243,241,236,.45) 50%,transparent calc(50% + 1px));pointer-events:none}
+.sect:has(+#tiles){margin:4px 0 0!important}.home{padding-top:34px!important}
+/* điện thoại: 6 dải chéo nằm ngang xếp chồng */
+@media(max-width:760px){.home{padding-top:22px!important}.sect:has(+#tiles){display:none!important}
+ #tiles.tiles{flex-direction:column;padding:14px 0 0!important}
+ #tiles .tile,#tiles .tile:first-child,#tiles .tile:nth-child(odd):last-child{flex:none!important;margin-left:0;margin-top:-14px;height:clamp(72px,calc((100svh - var(--tt,200px) - 130px + 70px)/6),130px);clip-path:polygon(0 18px,100% 0,100% calc(100% - 18px),0 100%)}
+ #tiles .tile:first-child{margin-top:0}
+ #tiles .tile:hover{flex-grow:0!important}
+ #tiles .tile .tph img:first-child{left:34%!important;width:66%!important;object-position:50% 22%}
+ #tiles .tile::after{background:linear-gradient(90deg,rgba(22,29,22,1) 34%,rgba(22,29,22,.55) 52%,rgba(22,29,22,.1) 80%)!important}
+ #tiles .tin{flex-direction:row;align-items:center!important;justify-content:space-between!important;padding:18px 16px!important;text-align:left}
+ #tiles .tin::before{display:none}
+ #tiles .tlogo{justify-content:flex-start;align-self:center!important;width:52%!important}
+ #tiles .tlogo svg{max-width:160px!important;max-height:30px!important;width:auto!important;height:26px!important}
+ #tiles .tfoot{flex-direction:column;align-items:flex-end!important;gap:0!important}
+ #tiles .toff{font-size:17px!important;padding:6px 10px!important;border-radius:12px;background:rgba(20,26,20,.72)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;border:1px solid rgba(243,241,236,.25)!important;text-align:right}#tiles .toff small{display:block!important;font-size:7px!important;margin:0 0 2px}
+ .mini{left:auto!important;right:12px!important}}
+/* Kaido 17/12: điện thoại chỉ cần nút chuông bật/tắt nhạc, không hiện tên bài */
+@media(max-width:760px){.mini{padding:0!important;width:48px!important;height:48px;border-radius:50%!important;justify-content:center;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+ .mini .art,.mini .tx,.mini #mpx{display:none!important}
+ .mini #mpb{width:48px;height:48px;border-radius:50%;position:relative}
+ .mini #mpb svg{display:none}
+ .mini #mpb::before{content:"";width:22px;height:22px;background:#f3f1ec;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 10.5v4l2 3v1h-17v-1l2-3v-4A6.5 6.5 0 0 1 10.5 4.1v-.6A1.5 1.5 0 0 1 12 2zm-2.2 18h4.4a2.2 2.2 0 0 1-4.4 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a1.5 1.5 0 0 1 1.5 1.5v.6A6.5 6.5 0 0 1 18.5 10.5v4l2 3v1h-17v-1l2-3v-4A6.5 6.5 0 0 1 10.5 4.1v-.6A1.5 1.5 0 0 1 12 2zm-2.2 18h4.4a2.2 2.2 0 0 1-4.4 0z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.55}
+ .mini #mpb:not(:has(rect))::after{content:"";position:absolute;width:26px;height:2px;background:#f3f1ec;transform:rotate(-45deg);opacity:.7}
+ .mini #mpb:has(rect)::before{opacity:1;animation:ring 1.6s ease-in-out infinite;transform-origin:50% 10%}
+ @keyframes ring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}40%{transform:rotate(-5deg)}}}
+
 </style>
 
 
@@ -1285,4 +1331,6 @@ if(pref=="off")B.className="mus";
 const first=e=>{if(B.contains(e.target))return;["pointerdown","keydown","touchend"].forEach(t=>removeEventListener(t,first,true));if(pref!="off")play()};
 ["pointerdown","keydown","touchend"].forEach(t=>addEventListener(t,first,true));
 document.addEventListener("visibilitychange",()=>{if(!on)return;if(useA&&A){document.hidden?A.pause():A.play().catch(()=>{})}else if(ac){document.hidden?ac.suspend():ac.resume()}});})();
-</script>
+</script><script>/* Kaido 17/12: đo vị trí ô brand để 6 brand vừa màn hình đầu */
+(function(){const f=()=>{const t=document.getElementById('tiles');if(t)document.documentElement.style.setProperty('--tt',Math.round(t.getBoundingClientRect().top+scrollY)+'px')};f();addEventListener('load',f);addEventListener('resize',f);setTimeout(f,800)})();</script>
+
