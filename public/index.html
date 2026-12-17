@@ -835,6 +835,28 @@ html body .promo .pdom::after{background:linear-gradient(90deg,transparent,rgba(
 html body .promo .px{color:#f3f1ec!important}
 html body .promo .pfl i{color:rgba(243,241,236,.55)!important}
 html body .promo .psp i{color:#f3f1ec!important;text-shadow:0 0 8px rgba(255,255,255,.7)!important}
+/* Kaido 17/12: ô tìm kiếm trang chủ + màn kết quả kính mờ */
+.hsbar{display:flex;align-items:center;gap:10px;width:100%;max-width:560px;height:46px;margin:10px 0 4px;padding:0 18px;border-radius:999px;border:1px solid rgba(243,241,236,.24);background:linear-gradient(135deg,rgba(243,241,236,.14),rgba(243,241,236,.05));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);color:#f3f1ec;font:500 14px Montserrat,sans-serif;cursor:text;text-align:left}
+.hsbar span{opacity:.7}
+@media(max-width:760px){.hsbar{height:42px;margin:8px 0 0;font-size:13.5px}}
+.srx{position:fixed;inset:0;z-index:58;display:flex;flex-direction:column;background:rgba(18,24,18,.86);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);color:#f3f1ec}
+.srx[hidden]{display:none}
+body.sron{overflow:hidden}body.sron .dock,body.sron .mini{display:none!important}
+.srtop{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,4vw) 12px;max-width:1400px;width:100%;margin:0 auto}
+.srin{flex:1;display:flex;align-items:center;gap:10px;height:50px;padding:0 18px;border-radius:999px;border:1px solid rgba(243,241,236,.3);background:rgba(243,241,236,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.srin input{flex:1;min-width:0;height:100%;border:0;background:none;color:#f3f1ec;font:500 16px Montserrat,sans-serif;outline:0}
+.srin input::placeholder{color:rgba(243,241,236,.55)}
+.srx-x{height:46px;padding:0 16px;flex:none;border-radius:999px;font-weight:600;border:1px solid rgba(243,241,236,.3);background:rgba(243,241,236,.1);color:#f3f1ec;font-size:14px;cursor:pointer}
+.srbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 max(16px,4vw) 40px;max-width:1400px;width:100%;margin:0 auto}
+.srct{font-size:13px;color:#b9bfb6;margin:4px 0 14px}
+.srgrid{padding-block:0 20px!important}
+.srgrid .card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+.srmore{display:block;margin:0 auto}
+@media(max-width:760px){.srgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 12px!important}}
+@media(min-width:761px) and (max-width:1100px){.srgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* Kaido 17/12: ô tìm kiếm kính trong (glass skin), khác thanh LE NGOC MAI */
+.hsbar{background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 55%,rgba(217,208,193,.08) 100%)!important;border:1px solid rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(6px) saturate(180%) brightness(1.15)!important;backdrop-filter:blur(6px) saturate(180%) brightness(1.15)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 18px rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.25)!important;position:relative;overflow:hidden}
+.hsbar svg{width:22px;height:22px;opacity:.95}
 </style>
 
 
@@ -1070,6 +1092,36 @@ const m=document.createElement("div");m.className="mini glass";m.innerHTML=`<div
 document.body.appendChild(m);
 const sync=()=>{$("#mpb").innerHTML=/Tắt/.test($("#mus").getAttribute("aria-label")||"")?pa:pl};
 $("#mpb").onclick=e=>{e.stopPropagation();$("#mus").click();setTimeout(sync,50)};$("#mpx").onclick=()=>m.remove();setInterval(sync,1000);
+})();
+
+/* Kaido 17/12: ô tìm kiếm ở trang chủ, tìm trong cả 6 brand */
+(function(){
+const fold=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase();
+const ico='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const t=document.getElementById("tiles");if(!t)return;
+const bar=document.createElement("button");bar.type="button";bar.className="hsbar";bar.setAttribute("aria-label","Tìm mẫu");
+bar.innerHTML=ico;
+const ht=document.querySelector(".htitle");(ht||t).after(bar);
+const o=document.createElement("div");o.className="srx";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-label","Tìm mẫu");
+o.innerHTML='<div class="srtop"><label class="srin">'+ico+'<input id="srq" type="search" placeholder="Tên mẫu, màu, loại… (vd: dress, cami, black)" enterkeyhint="search" autocomplete="off"></label><button type="button" class="srx-x" aria-label="Đóng">Đóng</button></div><div class="srbody"><p class="srct" id="srct"></p><div class="grid srgrid" id="srg"></div><button type="button" class="btn ghost srmore" id="srmore" hidden>Xem thêm</button></div>';
+document.body.appendChild(o);
+const q=o.querySelector("#srq"),g=o.querySelector("#srg"),ct=o.querySelector("#srct"),mb=o.querySelector("#srmore");
+let res=[],n=0,tm;
+const key=i=>i._sk||(i._sk=fold(i.find+" "+i.brand+" "+(i.cat||"")+" "+[].concat(i.cats||[]).join(" ")));
+const page=()=>{const nx=res.slice(n,n+24);g.insertAdjacentHTML("beforeend",nx.map((x,k)=>card(x,n+k)).join(""));n+=nx.length;mb.hidden=n>=res.length;mb.textContent="Xem thêm ("+(res.length-n).toLocaleString("vi-VN")+" mẫu)"};
+const run=()=>{const w=fold(q.value).trim().split(/\s+/).filter(Boolean);g.innerHTML="";n=0;
+ if(!w.length){res=[];ct.textContent="Gõ tên mẫu, màu hoặc loại để tìm trong "+items.length.toLocaleString("vi-VN")+" mẫu của 6 brand.";mb.hidden=true;return}
+ res=items.filter(i=>{const k=key(i);return w.every(x=>k.includes(x))}).sort(SORTS.hot[1]);
+ ct.textContent=res.length?res.length.toLocaleString("vi-VN")+" mẫu":"Không thấy mẫu nào. Thử từ khác nhé.";page()};
+const open=()=>{o.hidden=false;document.body.classList.add("sron");q.focus();run()};
+const close=()=>{o.hidden=true;document.body.classList.remove("sron")};
+bar.addEventListener("click",open);
+o.querySelector(".srx-x").addEventListener("click",close);
+mb.addEventListener("click",page);
+q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(run,200)});
+q.addEventListener("keydown",e=>{if(e.key=="Enter")q.blur()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!o.hidden&&!document.querySelector(".dlg.open"))close()});
+window.__srOpen=open;
 })();
 
 function renderHome(){
