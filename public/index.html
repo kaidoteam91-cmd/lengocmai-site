@@ -977,7 +977,7 @@ const $=s=>document.querySelector(s);
 /* tiêu đề mục */
 const t=$("#tiles");
 const h=document.createElement("div");h.className="sect";h.innerHTML='<h2>Thương hiệu đang sale</h2><span>Vuốt để xem →</span>';t.before(h);
-const h2=document.createElement("div");h2.className="sect";h2.innerHTML='<h2>Best Seller đang hot</h2><span>Bấm để xem chi tiết</span>';
+const h2=document.createElement("div");h2.className="sect";h2.innerHTML='<h2>Best Seller</h2><span>Bấm để xem chi tiết</span>';
 const row=document.createElement("div");row.className="bsrow";row.id="bsrow";t.after(h2);h2.after(row);
 function buildBS(){try{if(!items.length)return;const pick=[];
  for(const b of [...new Set(items.map(i=>i.brand))]){const its=items.filter(i=>i.brand==b).sort(SORTS.hot[1]).slice(2).filter(i=>i.colors.some(c=>!c.so));const x=its.find(i=>i.bs)||its[0];if(x)pick.push(x)}
