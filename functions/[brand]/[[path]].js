@@ -1,5 +1,6 @@
 // Link theo brand (Kaido 29/11): /<brand> là trang brand, /<brand>/<mã mẫu> là trang sản phẩm.
 // Gắn tiêu đề, mô tả và ảnh xem trước để link gửi Zalo/Facebook hiện đúng brand và mẫu.
+import { onRequest as sitemap } from "../sitemap.xml.js";
 const RAW = "https://raw.githubusercontent.com/kaidoteam91-cmd/lengocmai-site/data/";
 const CDN = "https://cdn.shopify.com/s/files/";
 const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -9,6 +10,7 @@ const get = f => fetch(RAW + f, { cf: { cacheTtl: 300, cacheEverything: true } }
 
 export async function onRequest(ctx) {
   const key = String(ctx.params.brand || "").toLowerCase();
+  if (key == "sitemap.xml" && ![].concat(ctx.params.path || []).filter(Boolean).length) return sitemap(ctx); // Kaido 17/12
   const rest = [].concat(ctx.params.path || []).filter(Boolean);
   if (!/^[a-z0-9-]+$/.test(key) || rest.length > 1) return ctx.next();
   const h = await get("home.json");
