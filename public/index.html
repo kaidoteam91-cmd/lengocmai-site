@@ -857,15 +857,11 @@ body.sron{overflow:hidden}body.sron .dock,body.sron .mini{display:none!important
 /* Kaido 17/12: ô tìm kiếm kính trong (glass skin), khác thanh LE NGOC MAI */
 .hsbar{background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 55%,rgba(217,208,193,.08) 100%)!important;border:1px solid rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(6px) saturate(180%) brightness(1.15)!important;backdrop-filter:blur(6px) saturate(180%) brightness(1.15)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 18px rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.25)!important;position:relative;overflow:hidden}
 .hsbar svg{width:22px;height:22px;opacity:.95}
-/* Tab "Sale end of year" nổi bật: nền đỏ Noel, vệt sáng lướt qua (Kaido 23/12) */
-.chip.eoy,.sopt.eoy span{position:relative;overflow:hidden;color:#fff!important;font-weight:800;letter-spacing:.07em;background:linear-gradient(135deg,#ea2b3a,#b30d1e)!important;border:1px solid #ff9aa0!important;border-radius:99px;box-shadow:0 0 14px rgba(255,60,75,.55),inset 0 1px 0 rgba(255,255,255,.35)!important;text-shadow:0 1px 2px rgba(90,0,10,.55)}
-.chip.eoy[aria-pressed=true],.sopt.eoy[aria-pressed=true] span{border-color:#fff!important;box-shadow:0 0 0 1px #fff,0 0 20px rgba(255,70,85,.8),inset 0 1px 0 rgba(255,255,255,.35)!important}
-.sopt.eoy span{padding:8px 15px 8px 11px}
-#side:has(.eoy){margin-left:-20px;padding-left:20px}
-.eoy svg path:first-child{stroke:#fff;stroke-width:1.300}
-.chip.eoy::after,.sopt.eoy span::after{content:"";position:absolute;inset:0 auto 0 0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-130%);animation:eoysh 3.2s ease-in-out infinite;pointer-events:none}
-@keyframes eoysh{0%,45%{transform:translateX(-130%)}85%,100%{transform:translateX(260%)}}
-@media(prefers-reduced-motion:reduce){.chip.eoy::after,.sopt.eoy span::after{animation:none}}
+/* Tab "Sale end of year": kiểu chữ như Best Seller, màu đỏ san hô nổi hơn chút (Kaido 23/12) */
+.chip.eoy,.sopt.eoy span{color:#ff7d74!important;font-weight:700}
+.chip.eoy{border-color:rgba(255,125,116,.55)!important}
+.chip.eoy[aria-pressed=true]{background:linear-gradient(135deg,#c8473f,#9c2f2a)!important;color:#fff8ec!important}
+.sopt.eoy[aria-pressed=true] span{border-color:#ff7d74}
 </style>
 
 
