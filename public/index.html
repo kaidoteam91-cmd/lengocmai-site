@@ -1400,7 +1400,7 @@ if(CONFIG.sheetCsv){fetch(CONFIG.sheetCsv).then(r=>r.text()).then(t=>{const rows
 }
 
 /* Nhạc Noel: Jingle Bells (Kevin MacLeod, CC BY 3.0) từ /music; máy không phát được .ogg thì dùng hộp nhạc tự tổng hợp (Jingle Bells, We Wish You a Merry Christmas, Deck the Halls: bài dân gian cổ, không bản quyền). Không tải file. */
-(()=>{const B=document.getElementById("mus");if(!B)return;const K="lnm_music";let ac,out,on=false,timer,ni=0,t0=0,pref="";try{pref=localStorage.getItem(K)||""}catch(e){}
+(()=>{const B=document.getElementById("mus");if(!B)return;let ac,out,on=false,timer,ni=0,t0=0;
 const F=n=>{const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],o=+n[n.length-1],sh=n.includes("#")?1:0;return 440*Math.pow(2,(m+sh+(o+1)*12-69)/12)};
 const P=str=>str.trim().split(/\s+/).map(x=>{const[a,b]=x.split(":");return[a,+b]});
 const JB=P("E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:3 R:1");
@@ -1414,14 +1414,11 @@ let A=null,useA=null;
 function synth(){init();if(!ac)return;ac.resume();t0=ac.currentTime+.1;tick();clearInterval(timer);timer=setInterval(tick,120)}
 function play(){if(on)return;on=true;B.className="mus on";B.setAttribute("aria-label","Tắt nhạc Giáng sinh");
 if(useA===null)useA=!!document.createElement("audio").canPlayType("audio/mpeg");
-if(useA){if(!A){A=new Audio("/music/track.MP3");A.loop=true;A.volume=.06;/* Kaido 17/12: file gốc thu rất to (−8,9 LUFS) nên hạ qua Web Audio (iPhone bỏ qua A.volume) */try{const X=window.AudioContext||window.webkitAudioContext;if(X){const c2=new X(),g=c2.createGain();g.gain.value=.06;c2.createMediaElementSource(A).connect(g);g.connect(c2.destination);A.volume=1;A._c=c2}}catch(_){A.volume=.06}A.addEventListener("error",()=>{useA=false;if(on)synth()})}if(A._c)A._c.resume();A.play().catch(e=>{if(e&&e.name=="NotAllowedError"){stop();arm()}});return}
+if(useA){if(!A){A=new Audio("/music/track.MP3");A.loop=true;A.volume=.06;/* Kaido 17/12: file gốc thu rất to (−8,9 LUFS) nên hạ qua Web Audio (iPhone bỏ qua A.volume) */try{const X=window.AudioContext||window.webkitAudioContext;if(X){const c2=new X(),g=c2.createGain();g.gain.value=.06;c2.createMediaElementSource(A).connect(g);g.connect(c2.destination);A.volume=1;A._c=c2}}catch(_){A.volume=.06}A.addEventListener("error",()=>{useA=false;if(on)synth()})}if(A._c)A._c.resume();A.play().catch(e=>{if(e&&e.name=="NotAllowedError")stop()});return}
 synth()}
 function stop(){on=false;clearInterval(timer);if(A)A.pause();if(ac)ac.suspend();B.className="mus";B.setAttribute("aria-label","Bật nhạc Giáng sinh")}
-B.addEventListener("click",e=>{e.stopPropagation();if(on){stop();try{localStorage.setItem(K,"off")}catch(_){}}else{play();try{localStorage.setItem(K,"on")}catch(_){}}});
-if(pref=="off")B.className="mus";
-/* Kaido 17/12: điện thoại chỉ cho phát nhạc ở lúc nhấc tay (pointerup/touchend), không phải pointerdown; nếu bị chặn thì chờ lần chạm sau, không chuyển sang nhạc chuông */
-const EV=["pointerup","keydown","touchend","click"],first=e=>{if(B.contains(e.target)||(e.target.closest&&e.target.closest(".mini")))return;if(e.type=="pointerup"&&e.pointerType=="mouse")return;EV.forEach(t=>removeEventListener(t,first,true));if(pref!="off"&&!on)play()},arm=()=>{if(pref!="off")EV.forEach(t=>addEventListener(t,first,true))};
-arm();
+B.addEventListener("click",e=>{e.stopPropagation();on?stop():play()});
+/* Kaido 23/12: không tự phát nhạc; chỉ phát khi khách bấm nút nhạc, mỗi lần mở trang đều bắt đầu ở trạng thái tắt */
 document.addEventListener("visibilitychange",()=>{if(!on)return;if(useA&&A){document.hidden?A.pause():A.play().catch(()=>{})}else if(ac){document.hidden?ac.suspend():ac.resume()}});})();
 </script><script>/* Kaido 17/12: đo vị trí ô brand để 6 brand vừa màn hình đầu */
 (function(){const f=()=>{const t=document.getElementById('tiles');if(t)document.documentElement.style.setProperty('--tt',Math.round(t.getBoundingClientRect().top+scrollY)+'px')};f();addEventListener('load',f);addEventListener('resize',f);setTimeout(f,800)})();
