@@ -45,8 +45,10 @@ const BRANDS = [
     cat: p => { const s = (p.product_type || "").split(":").map(x => x.trim()).filter(Boolean);
       if (s.includes("Accessories")) return "Accessories"; return (s[s.length - 1] || "Tops").replace(/^Longe Sleeves$/i, "Long Sleeves"); } },
   { name: "CSB", base: "https://au.shopcsb.com", cur: "AUD", fee: 300000, best: "best-sellers", sep: " | ",
-    extra: { "Black Friday": "black-friday", "New": "new-arrivals" },
-    order: ["Black Friday", "New", "Best Seller", "Tops", "Bottoms", "Accessories"],
+    extra: { "End of Year Edit": "end-of-year-edit", "Black Friday": "black-friday", "New": "new-arrivals" },
+    // Giá mẫu trong mục End of Year Edit = giá web CSB × 18.000 + 300.000, làm tròn lên 50.000 (Kaido 23/12). Mẫu ra khỏi collection thì tự về công thức CSB thường.
+    xr: { "End of Year Edit": 18000 },
+    order: ["End of Year Edit", "Black Friday", "New", "Best Seller", "Tops", "Bottoms", "Accessories"],
     cats: ["Tops", "Bottoms", "Accessories"],
     cat: p => { const t = p.tags || [], ty = p.product_type || "";
       if (t.includes("category:accessories") || /bag|belt|cap|headband|sock|headwear/i.test(ty)) return "Accessories";
@@ -109,7 +111,7 @@ const priceOf = (v, b, rates) => b.disc
   ? Math.ceil(((b.cur == "VND" && v < 100000 ? v * (rates.USD || CFG.fallbackRates.USD) : v * (rates[b.cur] ?? 1)) * b.disc + b.fee) / CFG.roundTo) * CFG.roundTo
   : b.exact
   ? Math.ceil(v / CFG.roundTo) * CFG.roundTo
-  : Math.ceil((v * (rates[b.cur] ?? 1) * (b.mk ?? CFG.markup) + (b.fee ?? CFG.fee)) / CFG.roundTo) * CFG.roundTo;
+  : Math.ceil((v * (b.rate ?? rates[b.cur] ?? 1) * (b.mk ?? CFG.markup) + (b.fee ?? CFG.fee)) / CFG.roundTo) * CFG.roundTo;
 // rút gọn link ảnh Shopify cho file nhẹ hơn ("~" = https://cdn.shopify.com/s/files/)
 const img = s => { if (!s) return ""; s = s.split("?")[0].replace(/^https?:/, ""); return s.replace(/^\/\/cdn\.shopify\.com\/s\/files\//, "~"); };
 const baseTitle = (t, sep = " - ") => t.includes(sep) ? t.slice(0, t.lastIndexOf(sep)).trim() : t.trim();
@@ -214,7 +216,10 @@ async function main() {
         if (seen.has(p.handle) || !keep(p)) continue; seen.add(p.handle);
         // b.xf: hệ số giá cho mẫu thuộc một collection extra (Lioness 40% Off = 0.6)
         const xk = b.xf && Object.keys(b.xf).find(k => extra[k] && extra[k].has(p.handle));
-        for (const it of colorItems(p, xk ? { ...b, pf: b.xf[xk] } : b, rates)) {
+        // b.xr: tỉ giá cố định cho mẫu thuộc một collection extra (CSB End of Year Edit = 18.000, không nhân 1.07)
+        const rk = b.xr && Object.keys(b.xr).find(k => extra[k] && extra[k].has(p.handle));
+        const bp = xk ? { ...b, pf: b.xf[xk] } : rk ? { ...b, rate: b.xr[rk], mk: 1 } : b;
+        for (const it of colorItems(p, bp, rates)) {
           if (b.catX) it.c = b.catX(p, extra) || it.c;
           it.r = rank.has(it.g) ? rank.get(it.g) : (ov.pin.has(p.handle) ? -1 : 99999);
           if (bsRank.has(p.handle)) it.bs = 1;
